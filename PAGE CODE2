@@ -1,0 +1,114 @@
+// This is a ready-to-deploy Vercel setup for your PICANTE site
+
+// 1️⃣ Make sure you have a package.json with React and Tailwind CSS installed.
+// 2️⃣ Create a git repository and push this code.
+// 3️⃣ Go to vercel.com, import the repository, select React framework, and deploy.
+
+// Example package.json dependencies:
+// {
+//   "dependencies": {
+//     "react": "^18.2.0",
+//     "react-dom": "^18.2.0",
+//     "tailwindcss": "^3.3.0",
+//     "framer-motion": "^10.12.16"
+//   },
+//   "scripts": {
+//     "start": "react-scripts start",
+//     "build": "react-scripts build",
+//     "test": "react-scripts test",
+//     "eject": "react-scripts eject"
+//   }
+// }
+
+import React, { useState, useEffect } from "react";
+
+const Button = ({ children, className = "", ...props }) => (
+  <button {...props} className={`inline-flex items-center justify-center rounded-xl font-semibold focus:outline-none transition ${className}`}>{children}</button>
+);
+
+const PRODUCTS = [
+  { id: 1, name: "PICANTE Hoodie", price: 75, desc: "Oversized black hoodie with embroidered chile logo." },
+  { id: 2, name: "PICANTE Tee", price: 35, desc: "Premium cotton tee with minimal front logo." },
+  { id: 3, name: "PICANTE Cap", price: 25, desc: "Black cap with embroidered chile icon." },
+];
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(null);
+  const [isClient, setIsClient] = useState(false);
+  const [waitlistEmail, setWaitlistEmail] = useState("");
+  const [showMainPage, setShowMainPage] = useState(false);
+  const [showWaitlist, setShowWaitlist] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  const filtered = PRODUCTS.filter(
+    (p) => p.name.toLowerCase().includes(query.toLowerCase()) || p.desc.toLowerCase().includes(query.toLowerCase())
+  );
+
+  const handleWaitlistSubmit = (e) => {
+    e.preventDefault();
+    alert(`Thank you! ${waitlistEmail} has been added to the waitlist for the next drop.`);
+    setWaitlistEmail("");
+  };
+
+  if (!showMainPage) {
+    return (
+      <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center">
+        <h1 className="text-5xl font-bold text-red-600 mb-12">PICANTE 🌶️</h1>
+        <div className="flex flex-col sm:flex-row gap-6">
+          <Button onClick={() => setShowMainPage(true)} className="bg-red-600 hover:bg-red-700 px-6 py-4 rounded-2xl text-xl">Enter Shop</Button>
+          <Button onClick={() => setShowWaitlist(true)} className="bg-red-600 hover:bg-red-700 px-6 py-4 rounded-2xl text-xl">Join Waitlist</Button>
+        </div>
+
+        {showWaitlist && (
+          <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+            <div className="bg-zinc-900 p-8 rounded-2xl max-w-md w-full text-center relative">
+              <button onClick={() => setShowWaitlist(false)} className="absolute top-2 right-2 text-gray-400 hover:text-white">✕</button>
+              <h3 className="text-4xl font-bold mb-8 text-red-600">Join the Waitlist for the Next Drop</h3>
+              <p className="text-gray-400 mb-6">Be the first to know and secure your spot for the upcoming PICANTE collection.</p>
+              <form className="flex flex-col gap-4" onSubmit={handleWaitlistSubmit}>
+                <input
+                  type="email"
+                  value={waitlistEmail}
+                  onChange={(e) => setWaitlistEmail(e.target.value)}
+                  placeholder="Your Email"
+                  className="px-4 py-3 rounded-xl bg-zinc-900 border border-gray-700 focus:outline-none focus:border-red-600"
+                  required
+                />
+                <Button type="submit" className="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-xl">Join Waitlist</Button>
+              </form>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-black text-white font-sans">
+      <header className="flex justify-between items-center px-8 py-6 border-b border-red-600">
+        <h1 className="text-3xl font-bold tracking-widest text-red-600">PICANTE 🌶️</h1>
+        <nav className="hidden md:flex space-x-6 text-lg">
+          <a href="#shop" className="hover:text-red-500 transition">Shop</a>
+          <a href="#about" className="hover:text-red-500 transition">About</a>
+          <a href="#contact" className="hover:text-red-500 transition">Contact</a>
+          <Button onClick={() => setShowWaitlist(true)} className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded">Waitlist</Button>
+        </nav>
+        <div className="hidden md:block w-64">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search products..."
+            className="w-full bg-gray-900/60 placeholder:text-gray-500 text-sm rounded px-3 py-2 border border-gray-800 focus:outline-none"
+          />
+        </div>
+      </header>
+
+      {/* Rest of your shop page content goes here... */}
+
+    </div>
+  );
+}
